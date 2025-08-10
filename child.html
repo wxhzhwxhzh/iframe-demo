@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>子页面</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      padding: 10px;
+      background: #f9f9f9;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 6px 8px;
+      text-align: left;
+    }
+    th {
+      background: #eee;
+    }
+    #status {
+      margin: 8px 0;
+      padding: 6px;
+      background: #e1f5fe;
+      border: 1px solid #81d4fa;
+    }
+    fieldset {
+      margin-top: 10px;
+      padding: 8px;
+    }
+    input[type="text"], input[type="number"] {
+      padding: 4px;
+      margin-right: 6px;
+    }
+    button {
+      margin-right: 6px;
+    }
+  </style>
+</head>
+<body>
+  <h3>子页面（数据展示与编辑区）</h3>
+  <div id="status">等待父页面操作…</div>
+
+  <table id="dataTable">
+    <thead>
+      <tr><th>序号</th><th>名称</th><th>数值</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <!-- 新功能：本地编辑 -->
+  <fieldset>
+    <legend>本地数据编辑</legend>
+    <input type="text" id="nameInput" placeholder="名称">
+    <input type="number" id="valueInput" placeholder="数值">
+    <button id="addRow">添加行</button>
+    <button id="clearTable">清空表格</button>
+    <button id="genLocalRandom">生成随机数据</button>
+  </fieldset>
+
+  <script>
+    const statusEl = document.getElementById('status');
+    const tbody = document.querySelector('#dataTable tbody');
+
+    function updateStatus(msg) {
+      statusEl.textContent = msg;
+    }
+
+    function updateTable(data) {
+      tbody.innerHTML = '';
+      data.forEach((item, index) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${index + 1}</td><td>${item.name}</td><td>${item.value}</td>`;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function getSummary() {
+      const rows = tbody.querySelectorAll('tr');
+      return `当前共有 ${rows.length} 条数据。`;
+    }
+
+    // 事件：添加行
+    document.getElementById('addRow').addEventListener('click', () => {
+      const name = document.getElementById('nameInput').value.trim();
+      const value = document.getElementById('valueInput').value.trim();
+      if (!name || value === '') {
+        alert('请输入名称和数值');
+        return;
+      }
+      const newRow = { name, value: Number(value) };
+      const rows = getCurrentData();
+      rows.push(newRow);
+      updateTable(rows);
+      updateStatus('本地添加了一行数据');
+    });
+
+    // 事件：清空表格
+    document.getElementById('clearTable').addEventListener('click', () => {
+      updateTable([]);
+      updateStatus('表格已清空');
+    });
+
+    // 事件：生成随机数据（本地）
+    document.getElementById('genLocalRandom').addEventListener('click', () => {
+      const data = [];
+      for (let i = 0; i < 3; i++) {
+        data.push({
+          name: '本地项目' + (i + 1),
+          value: Math.floor(Math.random() * 100)
+        });
+      }
+      updateTable(data);
+      updateStatus('本地生成随机数据');
+    });
+
+    // 获取当前数据
+    function getCurrentData() {
+      const rows = [];
+      tbody.querySelectorAll('tr').forEach((tr) => {
+        const tds = tr.querySelectorAll('td');
+        rows.push({ name: tds[1].textContent, value: Number(tds[2].textContent) });
+      });
+      return rows;
+    }
+
+    // 给父页面调用的 API
+    window.updateStatus = updateStatus;
+    window.updateTable = updateTable;
+    window.getSummary = getSummary;
+  </script>
+</body>
+</html>
